@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gautam Solar Certificate Portal</title>
+  <style>
+    :root{--accent:#b10b0b;--border:#d1d5db}
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#fff;color:#111}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .brand{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+    .logo{height:64px}
+    h1{margin:0;font-size:28px}
+    .intro{font-size:14px;line-height:1.5;margin:10px 0 18px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid var(--border);padding:10px;vertical-align:top}
+    th{background:#f3f4f6;text-align:left}
+    .section-title{font-weight:700;margin:18px 0 8px;border-bottom:2px solid #000;padding-bottom:4px}
+    .download a{color:#0b66c3;text-decoration:none}
+    .download a:hover{text-decoration:underline}
+    .grid{width:100%;overflow:auto}
+    .muted{color:#555}
+  </style>
+  <!-- Data-driven rendering: fetches assets/cert-links.json for download URLs -->
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <img class="logo" src="logo.png" alt="GAUTAM SOLAR" onerror="this.style.display='none'">
+      <h1>Gautam Solar Certificate Portal</h1>
+    </div>
+
+    <div class="intro">
+      Gautam Solar is one of India’s leading solar module manufacturers, consistently ranked among the country’s Top 10 manufacturers. Our product portfolio includes Mono PERC and next-generation N-Type TOPCon solar modules, including the latest Rectangular TOPCon bifacial modules with outputs up to 610-630 Wp and efficiencies as high as 23.32%.
+    </div>
+
+    <div class="section-title">Head Office:</div>
+    <table id="head-office-table">
+      <tr>
+        <td style="width:60%">
+          <strong>D 120-121 Okhla Industrial Area, Phase –1, New Delhi 110020</strong><br>
+          GST No: 07AAFCG5884Q2ZP
+        </td>
+        <td style="width:20%"><div id="head-office-labels">Loading...</div></td>
+        <td class="download" style="width:20%"><div id="head-office-links"></div></td>
+      </tr>
+    </table>
+
+    <div id="units-container"></div>
+
+    <div class="section-title">Product Certificates</div>
+    <div class="grid" id="products-grid"></div>
+  </div>
+  <script>
+    async function loadData(){
+      try{
+        const res = await fetch('assets/cert-links.json', {cache:'no-store'});
+        const data = await res.json();
+
+        // Head office labels and links
+        const labelsDiv = document.getElementById('head-office-labels');
+        const linksDiv = document.getElementById('head-office-links');
+        labelsDiv.innerHTML = data.headOffice.map(d=>d.label).join('<br>');
+        linksDiv.innerHTML = data.headOffice.map(d=>`<a href="${d.url}" target="_blank">Download</a>`).join('<br>');
+
+        // Units
+        const unitsContainer = document.getElementById('units-container');
+        unitsContainer.innerHTML = '';
+        data.units.forEach(u=>{
+          const section = document.createElement('div');
+          section.innerHTML = `
+            <div class="section-title">${u.name}</div>
+            <table><tr>
+              <td style="width:60%"><strong>${u.address}</strong><br>GST No: ${u.gst}</td>
+              <td style="width:20%">${u.docs.map(x=>x.label).join('<br>')}</td>
+              <td class="download" style="width:20%">${u.docs.map(x=>`<a href="${x.url}" target="_blank">Download</a>`).join('<br>')}</td>
+            </tr></table>`;
+          unitsContainer.appendChild(section);
+        });
+
+        // Products grid
+        const grid = document.getElementById('products-grid');
+        grid.innerHTML = '';
+        data.products.forEach(p=>{
+          const table = document.createElement('table');
+          const header = document.createElement('tr');
+          const thBucket = document.createElement('th'); thBucket.textContent = p.bucket; table.appendChild(header);
+          header.appendChild(thBucket);
+          p.columns.forEach(col=>{ const th=document.createElement('th'); th.textContent=col.name; header.appendChild(th); });
+
+          const row = document.createElement('tr');
+          // Left labels column: use item labels from first column as reference list
+          const labelsCol = document.createElement('td'); labelsCol.className='muted';
+          const referenceItems = p.columns[0]?.items || [];
+          labelsCol.innerHTML = referenceItems.map(i=>i.label).join('<br>');
+          row.appendChild(labelsCol);
+
+          // For each column, print links aligned to labels
+          p.columns.forEach(col=>{
+            const td = document.createElement('td'); td.className='download';
+            td.innerHTML = col.items.map(it=>`<a href="${it.url}" target="_blank">${it.label.includes('Wp')?'':it.label?it.label:'Certificates'}</a>`).join('<br>');
+            row.appendChild(td);
+          });
+
+          table.appendChild(row);
+          grid.appendChild(table);
+        });
+      }catch(e){
+        console.error(e);
+      }
+    }
+    loadData();
+  </script>
+</body>
+</html>
+
+

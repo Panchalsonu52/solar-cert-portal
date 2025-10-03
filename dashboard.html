@@ -1,0 +1,6 @@
+<h2>Available Certificates</h2>
+<ul>
+  {% for c in certs %}
+  <li>{{ c.wp }} - {{ c.module_type }} - <a href="{{ c.drive_link }}">Download {{ c.cert_name }}</a></li>
+  {% endfor %}
+</ul>
